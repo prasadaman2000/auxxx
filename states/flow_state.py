@@ -7,7 +7,7 @@ class FlowState(ABC):
     def common_init(self, dimensions, manager):
         d_x, _ = dimensions
         self.exit_button = pygame_gui.elements.UIButton(
-            relative_rect=pygame.Rect((d_x - 60, 10), (50, 20)),
+            relative_rect=pygame.Rect((d_x - 80, 10), (60, 30)),
             text="QUIT",
             manager=manager,
         )
