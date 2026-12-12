@@ -12,6 +12,10 @@ class FlowState(ABC):
             manager=manager,
         )
 
+    def common_events(self, ui_button):
+        if ui_button == self.exit_button:
+            exit(0)
+
     @abstractmethod
     def get_manager(self) -> pygame_gui.UIManager:
         pass

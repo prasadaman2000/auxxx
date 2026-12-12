@@ -2,6 +2,7 @@ import pygame_gui
 import pygame
 from states.flow_state import FlowState
 import states.second_state as second_state
+import states.connect_bluetooth_state as connect_bluetooth_state
 
 singleton = None
 
@@ -18,11 +19,11 @@ class HomeState(FlowState):
 
         self.home_text = pygame_gui.elements.UITextBox(
             html_text="Welcome to the audio forwarder<br>Select an option to continue",
-            relative_rect=pygame.Rect((10, 10), (400, 60)),
+            relative_rect=pygame.Rect((10, 10), (400, 80)),
         )
         self.hello_button = pygame_gui.elements.UIButton(
-            relative_rect=pygame.Rect((350, 275), (100, 50)),
-            text="Hi",
+            relative_rect=pygame.Rect((350, 275), (300, 50)),
+            text="Connect Bluetooth",
             manager=self.manager,
         )
 
@@ -30,9 +31,9 @@ class HomeState(FlowState):
 
     def handle_event(self, event) -> FlowState:
         if event.ui_element == self.hello_button:
-            return second_state.get_or_create(self.dimensions, self)
-        elif event.ui_element == self.exit_button:
-            exit(0)
+            return connect_bluetooth_state.get_or_create(self.dimensions, self)
+
+        super().common_events(event.ui_element)
         return self
 
     def get_manager(self):

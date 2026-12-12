@@ -26,8 +26,8 @@ class SecondState(FlowState):
     def handle_event(self, event) -> FlowState:
         if event.ui_element == self.bye_button:
             return self.previous
-        elif event.ui_element == self.exit_button:
-            exit(0)
+
+        super().common_events(event.ui_element)
         return self
 
     def get_manager(self):
