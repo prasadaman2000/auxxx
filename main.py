@@ -4,9 +4,9 @@ import states.home_state as home_state
 
 pygame.init()
 
-DIMENSIONS = (480, 320)
 pygame.display.set_caption("Quick Start")
 window_surface = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+DIMENSIONS = window_surface.get_size()
 
 background = pygame.Surface(DIMENSIONS)
 background.fill(pygame.Color("#CE33AA"))
