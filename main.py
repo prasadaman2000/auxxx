@@ -30,7 +30,8 @@ pygame.init()
 
 DIMENSIONS = (480, 320)
 pygame.display.set_caption("Quick Start")
-window_surface = pygame.display.set_mode(DIMENSIONS)
+# window_surface = pygame.display.set_mode(DIMENSIONS)
+window_surface = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 
 background = pygame.Surface(DIMENSIONS)
 background.fill(pygame.Color("#000000"))
@@ -39,6 +40,11 @@ manager = pygame_gui.UIManager(DIMENSIONS)
 hello_button = pygame_gui.elements.UIButton(
     relative_rect=pygame.Rect((350, 275), (100, 50)),
     text="Hi",
+    manager=manager,
+)
+exit_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect((100, 200), (100, 50)),
+    text="X",
     manager=manager,
 )
 
@@ -63,6 +69,8 @@ while is_running:
                 current_manager = manager2
             elif event.ui_element == hello_button_2:
                 current_manager = manager
+            elif event.ui_element == exit_button:
+                exit(0)
 
         current_manager.process_events(event)
 
