@@ -1,6 +1,7 @@
 import argparse
 import pygame
 import pygame_gui
+import os
 
 
 def push_to_fb1(surface: pygame.Surface):
@@ -19,6 +20,8 @@ parser.add_argument(
 )
 args = parser.parse_args()
 
+if not args.dry_run:
+    os.environ["SDL_VIDEODRIVER"] = "dummy"
 
 pygame.init()
 
