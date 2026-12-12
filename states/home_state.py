@@ -14,6 +14,10 @@ class HomeState(FlowState):
 
         self.dimensions = dimensions
         self.manager = pygame_gui.UIManager(dimensions)
+        self.home_text = pygame_gui.elements.UITextBox(
+            html_text="Welcome to the audio forwarder<br>Select an option to continue",
+            relative_rect=pygame.Rect((10, 10), (400, 60)),
+        )
         self.hello_button = pygame_gui.elements.UIButton(
             relative_rect=pygame.Rect((350, 275), (100, 50)),
             text="Hi",
@@ -31,7 +35,7 @@ class HomeState(FlowState):
         if event.ui_element == self.hello_button:
             return second_state.get_or_create(self.dimensions, self)
         elif event.ui_element == self.exit_button:
-            return self
+            exit(0)
         return self
 
     def get_manager(self):
