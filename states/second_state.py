@@ -11,9 +11,8 @@ class SecondState(FlowState):
         if singleton:
             raise Exception("Cannot reconstruct SecondState singleton.")
 
-        self.previous = previous
         self.manager = pygame_gui.UIManager(dimensions)
-        super().common_init(dimensions, self.manager)
+        super().common_init(dimensions, self.manager, previous)
 
         self.bye_button = pygame_gui.elements.UIButton(
             relative_rect=pygame.Rect((100, 200), (100, 50)),
@@ -24,11 +23,7 @@ class SecondState(FlowState):
         singleton = self
 
     def handle_event(self, event) -> FlowState:
-        if event.ui_element == self.bye_button:
-            return self.previous
-
-        super().common_events(event.ui_element)
-        return self
+        return super().common_events(event.ui_element)
 
     def get_manager(self):
         return self.manager

@@ -2,6 +2,31 @@ import pygame_gui
 import pygame
 from states.flow_state import FlowState
 
+
+class MockBluetooth:
+    def __init__(self):
+        self.devices = [
+            ("A:B:C:D", "Speaker1"),
+            ("D:E:F:G", "MyLaptop2"),
+        ]
+
+    def discover_devices(self, **kwargs):
+        return self.devices
+
+
+try:
+    import bluetooth
+except:
+    print("bluetooth not available. using dummy data")
+    bluetooth = MockBluetooth()
+
+
+def find_devices(bt):
+    nearby_devices = bt.discover_devices(lookup_names=True)
+    print(f"Found {len(nearby_devices)} devices.")
+    return nearby_devices
+
+
 singleton = None
 
 
@@ -11,44 +36,56 @@ class ConnectBluetoothState(FlowState):
         if singleton:
             raise Exception("Cannot reconstruct ConnectBluetoothState singleton.")
 
-        self.previous = previous
         self.dimensions = dimensions
 
         self.manager = pygame_gui.UIManager(dimensions)
-        super().common_init(dimensions, self.manager)
+        super().common_init(dimensions, self.manager, previous)
 
         self.bluetooth_buttons = []
-        for idx in range(10):
-            self.bluetooth_buttons.append(
-                pygame_gui.elements.UIButton(
-                    relative_rect=pygame.Rect((20, 20 + 35 * idx), (100, 30)),
-                    text=f"Device {idx}",
-                    manager=self.manager,
-                )
-            )
 
-        self.back_button = pygame_gui.elements.UIButton(
-            relative_rect=pygame.Rect((350, 275), (100, 50)),
-            text="Previous",
+        self.discover_devices_button = pygame_gui.elements.UIButton(
+            relative_rect=pygame.Rect((20, 20), (250, 30)),
+            text=f"Discover devices",
             manager=self.manager,
         )
 
         singleton = self
 
-    def find_bluetooth_button_id(self, ui_element) -> int:
-        for idx, button in enumerate(self.bluetooth_buttons):
+    def discover_devices(self):
+        self.bluetooth_buttons = []
+
+        devices = find_devices(bluetooth)
+
+        for idx, (address, name) in enumerate(devices):
+            self.bluetooth_buttons.append(
+                (
+                    pygame_gui.elements.UIButton(
+                        relative_rect=pygame.Rect((20, 55 + 35 * idx), (100, 30)),
+                        text=f"{name}",
+                        manager=self.manager,
+                    ),
+                    address,
+                    name,
+                )
+            )
+
+    def find_bluetooth_button_id(self, ui_element) -> tuple[str, str]:
+        for button, address, name in self.bluetooth_buttons:
             if button == ui_element:
-                return idx
-        return -1
+                return (address, name)
+        return ("", "")
 
     def handle_event(self, event) -> FlowState:
-        bluetooth_button_idx = self.find_bluetooth_button_id(event.ui_element)
+        if event.ui_element == self.discover_devices_button:
+            self.discover_devices()
+            return self
 
-        if bluetooth_button_idx != -1:
-            print(f"clicked on button for device {bluetooth_button_idx}")
+        address, name = self.find_bluetooth_button_id(event.ui_element)
 
-        super().common_events(event.ui_element)
-        return self
+        if address != "":
+            print(f"clicked on button for {name}")
+
+        return super().common_events(event.ui_element)
 
     def get_manager(self):
         return self.manager

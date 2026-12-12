@@ -15,7 +15,7 @@ class HomeState(FlowState):
 
         self.dimensions = dimensions
         self.manager = pygame_gui.UIManager(dimensions)
-        super().common_init(dimensions, self.manager)
+        super().common_init(dimensions, self.manager, self)
 
         self.home_text = pygame_gui.elements.UITextBox(
             html_text="Welcome to the audio forwarder<br>Select an option to continue",
@@ -33,8 +33,7 @@ class HomeState(FlowState):
         if event.ui_element == self.hello_button:
             return connect_bluetooth_state.get_or_create(self.dimensions, self)
 
-        super().common_events(event.ui_element)
-        return self
+        return super().common_events(event.ui_element)
 
     def get_manager(self):
         return self.manager
