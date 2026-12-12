@@ -6,7 +6,6 @@ pygame.init()
 
 DIMENSIONS = (480, 320)
 pygame.display.set_caption("Quick Start")
-# window_surface = pygame.display.set_mode(DIMENSIONS)
 window_surface = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 
 background = pygame.Surface(DIMENSIONS)
