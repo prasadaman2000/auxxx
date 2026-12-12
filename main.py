@@ -1,22 +1,42 @@
 import pygame
 import pygame_gui
+import os
+import argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument(
+    "-d",
+    "--dry_run",
+    type=bool,
+    default=True,
+    help="Whether this is running on the actual device or not",
+)
+
+args = parser.parse_args()
+if not args.dry_run:
+    os.environ["SDL_VIDEODRIVER"] = (
+        "fbcon"  # Try 'dummy' or 'kmsdrm' if 'fbcon' doesn't work on newer OS
+    )
+    os.environ["SDL_FBDEV"] = "/dev/fb1"
+
+DIMENSIONS = (480, 320)
 
 pygame.init()
 
 pygame.display.set_caption("Quick Start")
-window_surface = pygame.display.set_mode((800, 600))
+window_surface = pygame.display.set_mode(DIMENSIONS)
 
-background = pygame.Surface((800, 600))
+background = pygame.Surface(DIMENSIONS)
 background.fill(pygame.Color("#000000"))
 
-manager = pygame_gui.UIManager((800, 600))
+manager = pygame_gui.UIManager(DIMENSIONS)
 hello_button = pygame_gui.elements.UIButton(
     relative_rect=pygame.Rect((350, 275), (100, 50)),
     text="Say Hello 1",
     manager=manager,
 )
 
-manager2 = pygame_gui.UIManager((800, 600))
+manager2 = pygame_gui.UIManager(DIMENSIONS)
 hello_button_2 = pygame_gui.elements.UIButton(
     relative_rect=pygame.Rect((350, 275), (100, 50)),
     text="Say Hello 2",
