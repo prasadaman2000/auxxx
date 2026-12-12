@@ -23,9 +23,11 @@ class HomeState(FlowState):
             text="Hi",
             manager=self.manager,
         )
+
+        d_x, _ = dimensions
         self.exit_button = pygame_gui.elements.UIButton(
-            relative_rect=pygame.Rect((100, 200), (100, 50)),
-            text="X",
+            relative_rect=pygame.Rect((d_x - 60, 10), (50, 20)),
+            text="QUIT",
             manager=self.manager,
         )
 
