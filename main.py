@@ -7,12 +7,13 @@ parser = argparse.ArgumentParser()
 parser.add_argument(
     "-d",
     "--dry_run",
-    type=bool,
+    action=argparse.BooleanOptionalAction,
     default=True,
     help="Whether this is running on the actual device or not",
 )
 
 args = parser.parse_args()
+print(args)
 if not args.dry_run:
     os.environ["SDL_VIDEODRIVER"] = (
         "fbcon"  # Try 'dummy' or 'kmsdrm' if 'fbcon' doesn't work on newer OS
