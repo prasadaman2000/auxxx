@@ -35,14 +35,14 @@ background.fill(pygame.Color("#000000"))
 manager = pygame_gui.UIManager(DIMENSIONS)
 hello_button = pygame_gui.elements.UIButton(
     relative_rect=pygame.Rect((350, 275), (100, 50)),
-    text="Say Hello 1",
+    text="Hi",
     manager=manager,
 )
 
 manager2 = pygame_gui.UIManager(DIMENSIONS)
 hello_button_2 = pygame_gui.elements.UIButton(
     relative_rect=pygame.Rect((350, 275), (100, 50)),
-    text="Say Hello 2",
+    text="Hello",
     manager=manager2,
 )
 
