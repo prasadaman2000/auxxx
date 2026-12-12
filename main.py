@@ -22,6 +22,9 @@ args = parser.parse_args()
 
 if not args.dry_run:
     os.environ["SDL_VIDEODRIVER"] = "dummy"
+    os.environ["SDL_FBDEV"] = "/dev/fb1"
+    os.environ["SDL_MOUSEDRV"] = "TSLIB"
+    os.environ["SDL_MOUSEDEV"] = "/dev/input/event0"
 
 pygame.init()
 
