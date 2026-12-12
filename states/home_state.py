@@ -1,0 +1,45 @@
+import pygame_gui
+import pygame
+from states.flow_state import FlowState
+import states.second_state as second_state
+
+singleton = None
+
+
+class HomeState(FlowState):
+    def __init__(self, dimensions):
+        global singleton
+        if singleton:
+            raise Exception("Cannot reconstruct HomeState singleton.")
+
+        self.dimensions = dimensions
+        self.manager = pygame_gui.UIManager(dimensions)
+        self.hello_button = pygame_gui.elements.UIButton(
+            relative_rect=pygame.Rect((350, 275), (100, 50)),
+            text="Hi",
+            manager=self.manager,
+        )
+        self.exit_button = pygame_gui.elements.UIButton(
+            relative_rect=pygame.Rect((100, 200), (100, 50)),
+            text="X",
+            manager=self.manager,
+        )
+
+        singleton = self
+
+    def handle_event(self, event) -> FlowState:
+        if event.ui_element == self.hello_button:
+            return second_state.get_or_create(self.dimensions, self)
+        elif event.ui_element == self.exit_button:
+            return self
+        return self
+
+    def get_manager(self):
+        return self.manager
+
+
+def get_or_create(dimensions) -> FlowState:
+    global singleton
+    if singleton:
+        return singleton
+    return HomeState(dimensions)
