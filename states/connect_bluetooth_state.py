@@ -80,6 +80,7 @@ class ConnectBluetoothState(FlowState):
 
     def connect_bluetooth_device(self, address):
         print(f"pairing to {address}")
+        subprocess.run(["bluetoothctl", "--timeout", "5", "scan", "on"], check=True)
         subprocess.run(["bluetoothctl", "pair", address], check=True)
         subprocess.run(["bluetoothctl", "trust", address], check=True)
         print(f"paired to {address}")
