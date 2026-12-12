@@ -9,5 +9,5 @@ class FlowState(ABC):
         pass
 
     @abstractmethod
-    def handle_event(self, event: pygame.event.Event) -> FlowState:
+    def handle_event(self, event: pygame.event.Event) -> "FlowState":
         pass
