@@ -1,6 +1,7 @@
 import pygame_gui
 import pygame
 from states.flow_state import FlowState
+import subprocess
 
 
 class MockBluetooth:
@@ -49,6 +50,8 @@ class ConnectBluetoothState(FlowState):
             manager=self.manager,
         )
 
+        self.paired_device = None
+
         singleton = self
 
     def discover_devices(self):
@@ -75,6 +78,11 @@ class ConnectBluetoothState(FlowState):
                 return (address, name)
         return ("", "")
 
+    def connect_bluetooth_device(self, address):
+        subprocess.run(["bluetoothctl", "pair", address], check=True)
+        subprocess.run(["bluetoothctl", "trust", address], check=True)
+        print(f"paired to {address}")
+
     def handle_event(self, event) -> FlowState:
         if event.ui_element == self.discover_devices_button:
             self.discover_devices()
@@ -83,7 +91,7 @@ class ConnectBluetoothState(FlowState):
         address, name = self.find_bluetooth_button_id(event.ui_element)
 
         if address != "":
-            print(f"clicked on button for {name} : {address}")
+            self.connect_bluetooth_device(address)
 
         return super().common_events(event.ui_element)
 
