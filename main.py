@@ -1,7 +1,13 @@
+import argparse
 import pygame
 import pygame_gui
-import os
-import argparse
+
+
+def push_to_fb1(surface: pygame.Surface):
+    rgb565_surface = surface.convert(16, 0)
+    with open("/dev/fb1", "wb") as fb:
+        fb.write(rgb565_surface.get_buffer())
+
 
 parser = argparse.ArgumentParser()
 parser.add_argument(
@@ -11,19 +17,12 @@ parser.add_argument(
     default=True,
     help="Whether this is running on the actual device or not",
 )
-
 args = parser.parse_args()
-print(args)
-if not args.dry_run:
-    os.environ["SDL_VIDEODRIVER"] = (
-        "fbcon"  # Try 'dummy' or 'kmsdrm' if 'fbcon' doesn't work on newer OS
-    )
-    os.environ["SDL_FBDEV"] = "/dev/fb1"
 
-DIMENSIONS = (480, 320)
 
 pygame.init()
 
+DIMENSIONS = (480, 320)
 pygame.display.set_caption("Quick Start")
 window_surface = pygame.display.set_mode(DIMENSIONS)
 
@@ -65,5 +64,6 @@ while is_running:
 
     window_surface.blit(background, (0, 0))
     current_manager.draw_ui(window_surface)
-
     pygame.display.update()
+    if not args.dry_run:
+        push_to_fb1(window_surface)
