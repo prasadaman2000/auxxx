@@ -16,7 +16,7 @@ args = parser.parse_args()
 print(args)
 if not args.dry_run:
     os.environ["SDL_VIDEODRIVER"] = (
-        "fbcon"  # Try 'dummy' or 'kmsdrm' if 'fbcon' doesn't work on newer OS
+        "kmsdrm"  # Try 'dummy' or 'kmsdrm' if 'fbcon' doesn't work on newer OS
     )
     os.environ["SDL_FBDEV"] = "/dev/fb1"
 
