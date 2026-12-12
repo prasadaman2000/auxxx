@@ -54,7 +54,7 @@ is_running = True
 
 current_manager = manager
 while is_running:
-    time_delta = clock.tick(60) / 1000.0
+    time_delta = clock.tick(10) / 1000.0
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             is_running = False
