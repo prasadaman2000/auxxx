@@ -35,16 +35,16 @@ class ConnectBluetoothState(FlowState):
 
         singleton = self
 
-    def find_bluetooth_button_id(self, ui_element) -> int | None:
+    def find_bluetooth_button_id(self, ui_element) -> int:
         for idx, button in enumerate(self.bluetooth_buttons):
             if button == ui_element:
                 return idx
-        return None
+        return -1
 
     def handle_event(self, event) -> FlowState:
         bluetooth_button_idx = self.find_bluetooth_button_id(event.ui_element)
 
-        if bluetooth_button_idx is not None:
+        if bluetooth_button_idx != -1:
             print(f"clicked on button for device {bluetooth_button_idx}")
 
         super().common_events(event.ui_element)
