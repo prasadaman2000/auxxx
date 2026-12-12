@@ -83,7 +83,7 @@ class ConnectBluetoothState(FlowState):
         address, name = self.find_bluetooth_button_id(event.ui_element)
 
         if address != "":
-            print(f"clicked on button for {name}")
+            print(f"clicked on button for {name} : {address}")
 
         return super().common_events(event.ui_element)
 
