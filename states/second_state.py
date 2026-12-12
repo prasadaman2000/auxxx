@@ -13,12 +13,8 @@ class SecondState(FlowState):
 
         self.previous = previous
         self.manager = pygame_gui.UIManager(dimensions)
-        d_x, d_y = dimensions
-        self.exit_button = pygame_gui.elements.UIButton(
-            relative_rect=pygame.Rect((d_x - 60, 10), (50, 20)),
-            text="QUIT",
-            manager=self.manager,
-        )
+        super().common_init(dimensions, self.manager)
+
         self.bye_button = pygame_gui.elements.UIButton(
             relative_rect=pygame.Rect((100, 200), (100, 50)),
             text="Bye",
