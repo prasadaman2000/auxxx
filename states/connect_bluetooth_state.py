@@ -88,7 +88,7 @@ class ConnectBluetoothState(FlowState):
             f"connect {address}\n"
             f"quit\n"
         )
-        subprocess.run(["bluetoothctl"], input=session_cmds, check=True)
+        subprocess.run(["bluetoothctl"], input=session_cmds, text=True, check=True)
         print(f"paired to {address}")
 
     def handle_event(self, event) -> FlowState:
