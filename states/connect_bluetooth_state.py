@@ -76,6 +76,7 @@ class ConnectBluetoothState(FlowState):
             text=f"Discover devices",
             manager=self.manager,
         )
+        self.disconnect_buttons = []
         threading.Thread(target=self.populate_disconnect_buttons).start()
         singleton = self
 
