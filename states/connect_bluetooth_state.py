@@ -65,7 +65,7 @@ class ConnectBluetoothState(FlowState):
             self.bluetooth_buttons.append(
                 (
                     pygame_gui.elements.UIButton(
-                        relative_rect=pygame.Rect((20, 55 + 35 * idx), (100, 30)),
+                        relative_rect=pygame.Rect((20, 55 + 35 * idx), (250, 30)),
                         text=f"{name}",
                         manager=self.manager,
                     ),
@@ -83,38 +83,9 @@ class ConnectBluetoothState(FlowState):
     def connect_bluetooth_device(self, address):
         print(f"pairing to {address}")
         subprocess.run(["bluetoothctl", "--timeout", "20", "scan", "on"], check=True)
-
         subprocess.run(["bluetoothctl", "pair", address], check=True)
         subprocess.run(["bluetoothctl", "trust", address], check=True)
         subprocess.run(["bluetoothctl", "connect", address], check=True)
-
-        # proc = subprocess.Popen(
-        #     ["bluetoothctl"],
-        #     stdin=subprocess.PIPE,
-        #     stdout=subprocess.PIPE,
-        #     stderr=subprocess.STDOUT,
-        #     text=True,
-        #     bufsize=1,
-        # )
-
-        # def send(cmd):
-        #     proc.stdin.write(f"{cmd}\n")
-        #     proc.stdin.flush()
-
-        # send("power on")
-        # send("agent NoInputNoOutput")
-        # send(f"pair {address}")
-
-        # session_cmds = (
-        #     f"agent NoInputNoOutput\n"
-        #     f"default-agent\n"
-        #     f"pair {address}\n"
-        #     f"trust {address}\n"
-        #     f"connect {address}\n"
-        #     f"quit\n"
-        # )
-        # subprocess.run(["bluetoothctl"], input=session_cmds, text=True, check=True)
-        # print(f"paired to {address}")
 
     def handle_event(self, event) -> FlowState:
         if event.ui_element == self.discover_devices_button:
