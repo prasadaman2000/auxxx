@@ -3,6 +3,7 @@ import pygame
 from states.flow_state import FlowState
 import subprocess
 import threading
+import time
 
 
 class MockBluetooth:
@@ -36,6 +37,24 @@ def connect_to_device(address):
     subprocess.run(["bluetoothctl", "connect", address], check=True)
 
 
+def disconnect_device(address):
+    subprocess.run(["bluetoothctl", "remove", address], check=True)
+
+
+def find_connected_devices():
+    output = subprocess.check_output(
+        ["bluetoothctl", "devices", "Connected"], text=True
+    )
+
+    devices = []
+    for line in output.strip().splitlines():
+        # Output format: "Device AA:BB:CC:DD:EE:FF Device Name"
+        _, address, name = line.split(" ", 2)
+        devices.append((address, name))
+
+    return devices
+
+
 singleton = None
 
 
@@ -57,8 +76,30 @@ class ConnectBluetoothState(FlowState):
             text=f"Discover devices",
             manager=self.manager,
         )
-
+        threading.Thread(target=self.populate_disconnect_buttons).start()
         singleton = self
+
+    def populate_disconnect_buttons(self):
+        while True:
+            for _, _, button in self.disconnect_buttons:
+                button.kill()
+            self.disconnect_buttons = []
+            for idx, (address, name) in enumerate(find_connected_devices()):
+                self.disconnect_buttons.append(
+                    (
+                        address,
+                        name,
+                        pygame_gui.elements.UIButton(
+                            relative_rect=pygame.Rect(
+                                (20, self.dimensions[1] - 35 * (idx + 1)),
+                                (250, 30),
+                            ),
+                            text=f"Disconnect {name}",
+                            manager=self.manager,
+                        ),
+                    )
+                )
+            time.sleep(10)
 
     def discover_devices(self):
         for button, _, _ in self.bluetooth_buttons:
