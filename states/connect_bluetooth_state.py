@@ -42,9 +42,7 @@ def disconnect_device(address):
 
 
 def find_connected_devices():
-    output = subprocess.check_output(
-        ["bluetoothctl", "devices", "Connected"], text=True
-    )
+    output = subprocess.check_output(["bluetoothctl", "devices"], text=True)
 
     devices = []
     for line in output.strip().splitlines():
