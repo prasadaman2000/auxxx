@@ -55,6 +55,8 @@ class ConnectBluetoothState(FlowState):
         singleton = self
 
     def discover_devices(self):
+        for button, _, _ in self.bluetooth_buttons:
+            button.kill()
         self.bluetooth_buttons = []
 
         devices = find_devices(bluetooth)
@@ -82,16 +84,37 @@ class ConnectBluetoothState(FlowState):
         print(f"pairing to {address}")
         subprocess.run(["bluetoothctl", "--timeout", "10", "scan", "on"], check=True)
 
-        session_cmds = (
-            f"agent NoInputNoOutput\n"
-            f"default-agent\n"
-            f"pair {address}\n"
-            f"trust {address}\n"
-            f"connect {address}\n"
-            f"quit\n"
-        )
-        subprocess.run(["bluetoothctl"], input=session_cmds, text=True, check=True)
-        print(f"paired to {address}")
+        subprocess.run(["bluetoothctl", "pair", address], check=True)
+        subprocess.run(["bluetoothctl", "trust", address], check=True)
+        subprocess.run(["bluetoothctl", "connect", address], check=True)
+
+        # proc = subprocess.Popen(
+        #     ["bluetoothctl"],
+        #     stdin=subprocess.PIPE,
+        #     stdout=subprocess.PIPE,
+        #     stderr=subprocess.STDOUT,
+        #     text=True,
+        #     bufsize=1,
+        # )
+
+        # def send(cmd):
+        #     proc.stdin.write(f"{cmd}\n")
+        #     proc.stdin.flush()
+
+        # send("power on")
+        # send("agent NoInputNoOutput")
+        # send(f"pair {address}")
+
+        # session_cmds = (
+        #     f"agent NoInputNoOutput\n"
+        #     f"default-agent\n"
+        #     f"pair {address}\n"
+        #     f"trust {address}\n"
+        #     f"connect {address}\n"
+        #     f"quit\n"
+        # )
+        # subprocess.run(["bluetoothctl"], input=session_cmds, text=True, check=True)
+        # print(f"paired to {address}")
 
     def handle_event(self, event) -> FlowState:
         if event.ui_element == self.discover_devices_button:
