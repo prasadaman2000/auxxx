@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from datetime import datetime
 import pygame
 import pygame_gui
 
@@ -10,6 +11,11 @@ class FlowState(ABC):
         self.exit_button = pygame_gui.elements.UIButton(
             relative_rect=pygame.Rect((d_x - 80, 10), (60, 30)),
             text="QUIT",
+            manager=manager,
+        )
+        self.status_box = pygame_gui.elements.UITextBox(
+            relative_rect=pygame.Rect((d_x - 450, 50), (430, 150)),
+            html_text="",
             manager=manager,
         )
 
@@ -26,6 +32,13 @@ class FlowState(ABC):
         elif ui_button == self.previous_button:
             return self.previous
         return self
+
+    def display_status(self, new_text):
+        now = datetime.now()
+        formatted_timestamp = now.strftime("%Y-%m-%d %H:%M:%S")
+        txt = f"{formatted_timestamp}\n{new_text}"
+
+        self.status_box.set_text(txt)
 
     @abstractmethod
     def get_manager(self) -> pygame_gui.UIManager:

@@ -28,6 +28,13 @@ def find_devices(bt):
     return nearby_devices
 
 
+def connect_to_device(address):
+    subprocess.run(["bluetoothctl", "--timeout", "20", "scan", "on"], check=True)
+    subprocess.run(["bluetoothctl", "pair", address], check=True)
+    subprocess.run(["bluetoothctl", "trust", address], check=True)
+    subprocess.run(["bluetoothctl", "connect", address], check=True)
+
+
 singleton = None
 
 
@@ -59,13 +66,14 @@ class ConnectBluetoothState(FlowState):
             button.kill()
         self.bluetooth_buttons = []
 
+        self.display_status("Discovering devices")
         devices = find_devices(bluetooth)
 
         for idx, (address, name) in enumerate(devices):
             self.bluetooth_buttons.append(
                 (
                     pygame_gui.elements.UIButton(
-                        relative_rect=pygame.Rect((20, 55 + 35 * idx), (250, 30)),
+                        relative_rect=pygame.Rect((20, 55 + 35 * idx), (200, 30)),
                         text=f"{name}",
                         manager=self.manager,
                     ),
@@ -81,11 +89,9 @@ class ConnectBluetoothState(FlowState):
         return ("", "")
 
     def connect_bluetooth_device(self, address):
-        print(f"pairing to {address}")
-        subprocess.run(["bluetoothctl", "--timeout", "20", "scan", "on"], check=True)
-        subprocess.run(["bluetoothctl", "pair", address], check=True)
-        subprocess.run(["bluetoothctl", "trust", address], check=True)
-        subprocess.run(["bluetoothctl", "connect", address], check=True)
+        self.display_status(f"pairing to {address}")
+        connect_to_device(address)
+        self.display_status(f"connected to {address}")
 
     def handle_event(self, event) -> FlowState:
         if event.ui_element == self.discover_devices_button:
