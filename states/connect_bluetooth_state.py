@@ -85,10 +85,9 @@ class ConnectBluetoothState(FlowState):
                 return (address, name)
         return ("", "")
 
-    def connect_bluetooth_device(self, address):
-        self.display_status(f"pairing to {address}")
+    def connect_bluetooth_device(self, address, name):
         connect_to_device(address)
-        self.display_status(f"connected to {address}")
+        self.display_status(f"Connected to {name}!")
 
     def handle_event(self, event) -> FlowState:
         if event.ui_element == self.discover_devices_button:
@@ -99,7 +98,8 @@ class ConnectBluetoothState(FlowState):
         address, name = self.find_bluetooth_button_id(event.ui_element)
 
         if address != "":
-            self.connect_bluetooth_device(address)
+            self.display_status(f"Connecting to {name}")
+            threading.Thread(target=self.connect_bluetooth_device, args=(address, name))
 
         return super().common_events(event.ui_element)
 
