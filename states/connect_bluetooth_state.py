@@ -77,7 +77,7 @@ class ConnectBluetoothState(FlowState):
 
         self.disconnect_buttons = []
         self.connect_buttons = []
-        threading.Thread(target=self.populate_disconnect_buttons).start()
+        threading.Thread(target=self.populate_disconnect_buttons, daemon=True).start()
         singleton = self
 
     def populate_disconnect_buttons(self):
@@ -106,20 +106,22 @@ class ConnectBluetoothState(FlowState):
     def handle_event(self, event) -> FlowState:
         if event.ui_element == self.discover_devices_button:
             self.display_status("Discovering devices")
-            threading.Thread(target=self.discover_devices).start()
+            threading.Thread(target=self.discover_devices, daemon=True).start()
             return self
 
         address, name = self.find_bluetooth_button_id(event.ui_element)
         if address != "":
             self.display_status(f"Connecting to {name}")
             threading.Thread(
-                target=self.connect_bluetooth_device, args=(address, name)
+                target=self.connect_bluetooth_device, args=(address, name), daemon=True
             ).start()
 
         address, name = self.find_disconnect_bluetooth_button_id(event.ui_element)
         if address != "":
             self.display_status(f"Disconnecting from to {name}")
-            threading.Thread(target=disconnect_device, args=(address,)).start()
+            threading.Thread(
+                target=disconnect_device, args=(address,), daemon=True
+            ).start()
 
         return super().common_events(event.ui_element)
 
