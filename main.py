@@ -28,5 +28,6 @@ while is_running:
     current_state.get_manager().update(time_delta)
 
     window_surface.blit(background, (0, 0))
+    current_state.update()
     current_state.get_manager().draw_ui(window_surface)
     pygame.display.update()

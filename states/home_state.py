@@ -35,6 +35,9 @@ class HomeState(FlowState):
     def get_manager(self):
         return self.manager
 
+    def update(self):
+        pass
+
 
 def get_or_create(dimensions) -> FlowState:
     global singleton

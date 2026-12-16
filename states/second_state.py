@@ -28,6 +28,9 @@ class SecondState(FlowState):
     def get_manager(self):
         return self.manager
 
+    def update(self):
+        pass
+
 
 def get_or_create(dimensions, previous: FlowState) -> FlowState:
     global singleton
