@@ -44,7 +44,6 @@ def disconnect_device(address):
 def find_connected_devices():
     connected = []
 
-    # 1. Get all known devices
     res = subprocess.run(
         ["bluetoothctl", "devices"], capture_output=True, text=True, check=True
     )
@@ -57,7 +56,6 @@ def find_connected_devices():
         mac = parts[1]
         fallback_name = parts[2] if len(parts) > 2 else "Unknown"
 
-        # 2. Check connection status and friendly name for each device
         info = subprocess.run(
             ["bluetoothctl", "info", mac], capture_output=True, text=True
         ).stdout
