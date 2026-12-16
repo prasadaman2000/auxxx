@@ -76,7 +76,7 @@ class ConnectBluetoothState(FlowState):
         self.connected_devices = []
 
         self.disconnect_buttons = []
-        self.connected_buttons = []
+        self.connect_buttons = []
         threading.Thread(target=self.populate_disconnect_buttons).start()
         singleton = self
 
@@ -89,7 +89,7 @@ class ConnectBluetoothState(FlowState):
         self.available_devices = find_devices(bluetooth)
 
     def find_bluetooth_button_id(self, ui_element) -> tuple[str, str]:
-        for button, address, name in self.bluetooth_buttons:
+        for button, address, name in self.connect_buttons:
             if button == ui_element:
                 return (address, name)
         return ("", "")
@@ -145,11 +145,11 @@ class ConnectBluetoothState(FlowState):
                 )
             )
 
-        for button, _, _ in self.bluetooth_buttons:
+        for button, _, _ in self.connect_buttons:
             button.kill()
-        self.bluetooth_buttons = []
+        self.connect_buttons = []
         for idx, (address, name) in enumerate(self.available_devices):
-            self.bluetooth_buttons.append(
+            self.connect_buttons.append(
                 (
                     pygame_gui.elements.UIButton(
                         relative_rect=pygame.Rect((20, 55 + 35 * idx), (200, 30)),
