@@ -77,6 +77,8 @@ class ConnectBluetoothState(FlowState):
 
         self.disconnect_buttons = []
         self.connect_buttons = []
+
+        self.available_needs_update = False
         threading.Thread(target=self.populate_disconnect_buttons, daemon=True).start()
         singleton = self
 
@@ -87,6 +89,7 @@ class ConnectBluetoothState(FlowState):
 
     def discover_devices(self):
         self.available_devices = find_devices(bluetooth)
+        self.available_needs_update = True
 
     def find_bluetooth_button_id(self, ui_element) -> tuple[str, str]:
         for button, address, name in self.connect_buttons:
@@ -146,21 +149,23 @@ class ConnectBluetoothState(FlowState):
                 )
             )
 
-        for button, _, _ in self.connect_buttons:
-            button.kill()
-        self.connect_buttons = []
-        for idx, (address, name) in enumerate(self.available_devices):
-            self.connect_buttons.append(
-                (
-                    pygame_gui.elements.UIButton(
-                        relative_rect=pygame.Rect((20, 55 + 35 * idx), (200, 30)),
-                        text=f"{name}",
-                        manager=self.manager,
-                    ),
-                    address,
-                    name,
+        if self.available_needs_update:
+            for button, _, _ in self.connect_buttons:
+                button.kill()
+            self.connect_buttons = []
+            for idx, (address, name) in enumerate(self.available_devices):
+                self.connect_buttons.append(
+                    (
+                        pygame_gui.elements.UIButton(
+                            relative_rect=pygame.Rect((20, 55 + 35 * idx), (200, 30)),
+                            text=f"{name}",
+                            manager=self.manager,
+                        ),
+                        address,
+                        name,
+                    )
                 )
-            )
+            self.available_needs_update = False
 
     def get_manager(self):
         return self.manager
