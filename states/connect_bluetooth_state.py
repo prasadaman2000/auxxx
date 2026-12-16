@@ -129,7 +129,7 @@ class ConnectBluetoothState(FlowState):
             button.kill()
 
         self.disconnect_buttons = []
-        for idx, (address, name) in enumerate(find_connected_devices()):
+        for idx, (address, name) in enumerate(self.connected_devices):
             self.disconnect_buttons.append(
                 (
                     address,
