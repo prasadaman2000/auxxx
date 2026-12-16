@@ -42,15 +42,36 @@ def disconnect_device(address):
 
 
 def find_connected_devices():
-    output = subprocess.check_output(["bluetoothctl", "devices"], text=True)
+    connected = []
 
-    devices = []
-    for line in output.strip().splitlines():
-        # Output format: "Device AA:BB:CC:DD:EE:FF Device Name"
-        _, address, name = line.split(" ", 2)
-        devices.append((address, name))
+    # 1. Get all known devices
+    res = subprocess.run(
+        ["bluetoothctl", "devices"], capture_output=True, text=True, check=True
+    )
 
-    return devices
+    for line in res.stdout.splitlines():
+        parts = line.split(" ", 2)
+        if len(parts) < 2:
+            continue
+
+        mac = parts[1]
+        fallback_name = parts[2] if len(parts) > 2 else "Unknown"
+
+        # 2. Check connection status and friendly name for each device
+        info = subprocess.run(
+            ["bluetoothctl", "info", mac], capture_output=True, text=True
+        ).stdout
+
+        if "Connected: yes" in info:
+            name = fallback_name
+            for info_line in info.splitlines():
+                info_line = info_line.strip()
+                if info_line.startswith("Name:"):
+                    name = info_line.split(":", 1)[1].strip()
+                    break
+            connected.append((mac, name))
+
+    return connected
 
 
 singleton = None
@@ -80,6 +101,7 @@ class ConnectBluetoothState(FlowState):
 
         self.available_needs_update = False
         self.disconnect_needs_update = False
+        self.connected_poll_needs_update = False
         threading.Thread(target=self.populate_disconnect_buttons, daemon=True).start()
         singleton = self
 
@@ -87,7 +109,7 @@ class ConnectBluetoothState(FlowState):
         while True:
             self.connected_devices = find_connected_devices()
             self.disconnect_needs_update = True
-            time.sleep(10)
+            time.sleep(2)
 
     def discover_devices(self):
         self.available_devices = find_devices(bluetooth)
