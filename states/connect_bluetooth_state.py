@@ -99,7 +99,9 @@ class ConnectBluetoothState(FlowState):
 
         if address != "":
             self.display_status(f"Connecting to {name}")
-            threading.Thread(target=self.connect_bluetooth_device, args=(address, name))
+            threading.Thread(
+                target=self.connect_bluetooth_device, args=(address, name)
+            ).start()
 
         return super().common_events(event.ui_element)
 
