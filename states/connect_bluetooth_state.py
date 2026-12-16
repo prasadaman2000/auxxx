@@ -125,6 +125,12 @@ class ConnectBluetoothState(FlowState):
                 return (address, name)
         return ("", "")
 
+    def find_disconnect_bluetooth_button_id(self, ui_element) -> tuple[str, str]:
+        for address, name, button in self.disconnect_buttons:
+            if button == ui_element:
+                return (address, name)
+        return ("", "")
+
     def connect_bluetooth_device(self, address, name):
         connect_to_device(address)
         self.display_status(f"Connected to {name}!")
@@ -136,12 +142,16 @@ class ConnectBluetoothState(FlowState):
             return self
 
         address, name = self.find_bluetooth_button_id(event.ui_element)
-
         if address != "":
             self.display_status(f"Connecting to {name}")
             threading.Thread(
                 target=self.connect_bluetooth_device, args=(address, name)
             ).start()
+
+        address, name = self.find_disconnect_bluetooth_button_id(event.ui_element)
+        if address != "":
+            self.display_status(f"Disconnecting from to {name}")
+            threading.Thread(target=disconnect_device, args=(address,)).start()
 
         return super().common_events(event.ui_element)
 
