@@ -102,7 +102,6 @@ class ConnectBluetoothState(FlowState):
 
     def connect_bluetooth_device(self, address, name):
         connect_to_device(address)
-        self.display_status(f"Connected to {name}!")
 
     def handle_event(self, event) -> FlowState:
         if event.ui_element == self.discover_devices_button:
