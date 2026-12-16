@@ -79,12 +79,14 @@ class ConnectBluetoothState(FlowState):
         self.connect_buttons = []
 
         self.available_needs_update = False
+        self.disconnect_needs_update = False
         threading.Thread(target=self.populate_disconnect_buttons, daemon=True).start()
         singleton = self
 
     def populate_disconnect_buttons(self):
         while True:
             self.connected_devices = find_connected_devices()
+            self.disconnect_needs_update = True
             time.sleep(10)
 
     def discover_devices(self):
@@ -129,25 +131,28 @@ class ConnectBluetoothState(FlowState):
         return super().common_events(event.ui_element)
 
     def update(self):
-        for _, _, button in self.disconnect_buttons:
-            button.kill()
 
-        self.disconnect_buttons = []
-        for idx, (address, name) in enumerate(self.connected_devices):
-            self.disconnect_buttons.append(
-                (
-                    address,
-                    name,
-                    pygame_gui.elements.UIButton(
-                        relative_rect=pygame.Rect(
-                            (20, self.dimensions[1] - 35 * (idx + 1)),
-                            (250, 30),
+        if self.disconnect_needs_update:
+            self.disconnect_needs_update = False
+            for _, _, button in self.disconnect_buttons:
+                button.kill()
+
+            self.disconnect_buttons = []
+            for idx, (address, name) in enumerate(self.connected_devices):
+                self.disconnect_buttons.append(
+                    (
+                        address,
+                        name,
+                        pygame_gui.elements.UIButton(
+                            relative_rect=pygame.Rect(
+                                (20, self.dimensions[1] - 35 * (idx + 1)),
+                                (250, 30),
+                            ),
+                            text=f"Disconnect {name}",
+                            manager=self.manager,
                         ),
-                        text=f"Disconnect {name}",
-                        manager=self.manager,
-                    ),
+                    )
                 )
-            )
 
         if self.available_needs_update:
             for button, _, _ in self.connect_buttons:
