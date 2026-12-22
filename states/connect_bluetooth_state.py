@@ -100,6 +100,10 @@ def forward_audio_to_address(address: str):
     return result.stdout.strip()
 
 
+def end_bt_fowrarding():
+    subprocess.run(["pactl", "unload-module", "module-loopback"])
+
+
 singleton = None
 
 
@@ -127,9 +131,13 @@ class ConnectBluetoothState(FlowState):
         self.reconnect_buttons = []
         self.forward_audio_buttons = []
 
+        self.end_forwarding_button = None
+
         self.available_needs_update = False
         self.disconnect_needs_update = False
         self.connected_poll_needs_update = False
+        self.forward_was_started = False
+
         threading.Thread(target=self.populate_disconnect_buttons, daemon=True).start()
         singleton = self
 
@@ -167,6 +175,13 @@ class ConnectBluetoothState(FlowState):
                 return (address, name)
         return ("", "")
 
+    def forward_audio_to_device(self, address):
+        try:
+            forward_audio_to_address(address)
+            self.forward_was_started = True
+        except:
+            print(f"forward to {address} failed.")
+
     def find_and_connect_bluetooth_device(self, address, name):
         find_and_connect_to_device(address)
 
@@ -203,8 +218,19 @@ class ConnectBluetoothState(FlowState):
         if address != "":
             self.display_status(f"Forwarding audio to {name}")
             threading.Thread(
-                target=forward_audio_to_address, args=(address,), daemon=True
+                target=self.forward_audio_to_device, args=(address,), daemon=True
             ).start()
+
+        if self.end_forwarding_button and (
+            event.ui_element == self.end_forwarding_button
+        ):
+            try:
+                end_bt_fowrarding()
+                self.end_forwarding_button.kill()
+                self.end_forwarding_button = None
+                self.display_status(f"Ending forwarding to {name}")
+            except:
+                self.display_status(f"Failed to end forwarding to {name}")
 
         return super().common_events(event.ui_element)
 
@@ -285,6 +311,16 @@ class ConnectBluetoothState(FlowState):
                     )
                 )
             self.available_needs_update = False
+
+        if self.forward_was_started:
+            if self.end_forwarding_button:
+                self.end_forwarding_button.kill()
+
+            self.end_forwarding_button = pygame_gui.elements.UIButton(
+                relative_rect=pygame.Rect((self.dimensions[0] - 250, 55), (200, 30)),
+                text=f"Stop BT forwarding",
+                manager=self.manager,
+            )
 
     def get_manager(self):
         return self.manager
