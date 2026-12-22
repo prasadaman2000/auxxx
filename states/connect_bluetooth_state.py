@@ -77,6 +77,28 @@ def find_paired_devices():
     return paired
 
 
+def forward_audio_to_address(address: str):
+    address = address.replace(":", "_")
+    result = subprocess.run(
+        [
+            "pactl",
+            "load-module",
+            "module-loopback",
+            "source=cubilux_linein",
+            f"sink=bluez_sink.{address}.a2dp_sink",
+            "source_dont_move=true",
+            "sink_dont_move=true",
+            "latency_msec=150",
+        ],
+        capture_output=True,
+        text=True,
+    )
+
+    print(result.stdout)
+
+    return result.stdout.strip()
+
+
 singleton = None
 
 
@@ -102,6 +124,7 @@ class ConnectBluetoothState(FlowState):
         self.disconnect_buttons = []
         self.connect_buttons = []
         self.reconnect_buttons = []
+        self.forward_audio_buttons = []
 
         self.available_needs_update = False
         self.disconnect_needs_update = False
@@ -133,6 +156,12 @@ class ConnectBluetoothState(FlowState):
 
     def find_reconnect_bluetooth_button_id(self, ui_element) -> tuple[str, str]:
         for address, name, button in self.reconnect_buttons:
+            if button == ui_element:
+                return (address, name)
+        return ("", "")
+
+    def find_forward_bluetooth_button_id(self, ui_element) -> tuple[str, str]:
+        for address, name, button in self.forward_audio_buttons:
             if button == ui_element:
                 return (address, name)
         return ("", "")
@@ -169,6 +198,13 @@ class ConnectBluetoothState(FlowState):
                 target=connect_to_device, args=(address,), daemon=True
             ).start()
 
+        address, name = self.find_reconnect_bluetooth_button_id(event.ui_element)
+        if address != "":
+            self.display_status(f"Forwarding audio to {name}")
+            threading.Thread(
+                target=forward_audio_to_address, args=(address,), daemon=True
+            ).start()
+
         return super().common_events(event.ui_element)
 
     def update(self):
@@ -180,6 +216,7 @@ class ConnectBluetoothState(FlowState):
                 button.kill()
 
             self.disconnect_buttons = []
+            self.reconnect_buttons = []
             for idx, (address, name, connected) in enumerate(self.paired_devices):
                 self.disconnect_buttons.append(
                     (
@@ -207,6 +244,21 @@ class ConnectBluetoothState(FlowState):
                                     (250, 30),
                                 ),
                                 text=f"Reconnect {name}",
+                                manager=self.manager,
+                            ),
+                        )
+                    )
+                else:
+                    self.forward_audio_buttons.append(
+                        (
+                            address,
+                            name,
+                            pygame_gui.elements.UIButton(
+                                relative_rect=pygame.Rect(
+                                    (255, self.dimensions[1] - 35 * (idx + 1)),
+                                    (250, 30),
+                                ),
+                                text=f"Forward to {name}",
                                 manager=self.manager,
                             ),
                         )
