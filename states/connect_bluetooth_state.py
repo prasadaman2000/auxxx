@@ -313,11 +313,14 @@ class ConnectBluetoothState(FlowState):
             self.available_needs_update = False
 
         if self.forward_was_started:
+            self.forward_was_started = False
             if self.end_forwarding_button:
                 self.end_forwarding_button.kill()
 
             self.end_forwarding_button = pygame_gui.elements.UIButton(
-                relative_rect=pygame.Rect((self.dimensions[0] - 250, 55), (200, 30)),
+                relative_rect=pygame.Rect(
+                    (self.dimensions[0] - 250, self.dimensions[1] - 35), (200, 30)
+                ),
                 text=f"Stop BT forwarding",
                 manager=self.manager,
             )
