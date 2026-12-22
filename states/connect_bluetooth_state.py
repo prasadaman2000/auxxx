@@ -198,7 +198,7 @@ class ConnectBluetoothState(FlowState):
                 target=connect_to_device, args=(address,), daemon=True
             ).start()
 
-        address, name = self.find_reconnect_bluetooth_button_id(event.ui_element)
+        address, name = self.find_forward_bluetooth_button_id(event.ui_element)
         if address != "":
             self.display_status(f"Forwarding audio to {name}")
             threading.Thread(
@@ -213,6 +213,8 @@ class ConnectBluetoothState(FlowState):
             for _, _, button in self.disconnect_buttons:
                 button.kill()
             for _, _, button in self.reconnect_buttons:
+                button.kill()
+            for _, _, button in self.forward_audio_buttons:
                 button.kill()
 
             self.disconnect_buttons = []
