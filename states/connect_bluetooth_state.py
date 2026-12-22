@@ -135,7 +135,7 @@ class ConnectBluetoothState(FlowState):
         self.forward_audio_buttons = []
 
         self.end_forwarding_button = None
-        self.forward_address = None
+        self.forward_name = None
 
         self.available_needs_update = False
         self.disconnect_needs_update = False
@@ -179,11 +179,11 @@ class ConnectBluetoothState(FlowState):
                 return (address, name)
         return ("", "")
 
-    def forward_audio_to_device(self, address):
+    def forward_audio_to_device(self, address, name):
         try:
             forward_audio_to_address(address)
             self.forward_was_started = True
-            self.forward_address = address
+            self.forward_name = name
         except:
             print(f"forward to {address} failed.")
 
@@ -223,7 +223,7 @@ class ConnectBluetoothState(FlowState):
         if address != "":
             self.display_status(f"Forwarding audio to {name}")
             threading.Thread(
-                target=self.forward_audio_to_device, args=(address,), daemon=True
+                target=self.forward_audio_to_device, args=(address, name), daemon=True
             ).start()
 
         if self.end_forwarding_button and (
@@ -233,10 +233,10 @@ class ConnectBluetoothState(FlowState):
                 end_bt_fowrarding()
                 self.end_forwarding_button.kill()
                 self.end_forwarding_button = None
-                self.forward_address = None
-                self.display_status(f"Ending forwarding to {name}")
+                self.forward_name = None
+                self.display_status(f"Ending forwarding to {self.forward_name}")
             except:
-                self.display_status(f"Failed to end forwarding to {name}")
+                self.display_status(f"Failed to end forwarding to {self.forward_name}")
 
         return super().common_events(event.ui_element)
 
@@ -287,7 +287,7 @@ class ConnectBluetoothState(FlowState):
                         )
                     )
                 else:
-                    if self.forward_address != address:
+                    if self.forward_name != name:
                         self.forward_audio_buttons.append(
                             (
                                 address,
