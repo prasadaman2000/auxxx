@@ -230,6 +230,7 @@ class ConnectBluetoothState(FlowState):
                 end_bt_fowrarding()
                 self.end_forwarding_button.kill()
                 self.end_forwarding_button = None
+                self.forward_address = None
                 self.display_status(f"Ending forwarding to {name}")
             except:
                 self.display_status(f"Failed to end forwarding to {name}")
