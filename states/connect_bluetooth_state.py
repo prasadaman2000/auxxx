@@ -137,9 +137,6 @@ class ConnectBluetoothState(FlowState):
                 return (address, name)
         return ("", "")
 
-    def connect_blutooth_device(self, address):
-        connect_to_device(address)
-
     def find_and_connect_bluetooth_device(self, address, name):
         find_and_connect_to_device(address)
 
@@ -163,6 +160,13 @@ class ConnectBluetoothState(FlowState):
             self.display_status(f"Disconnecting from to {name}")
             threading.Thread(
                 target=disconnect_device, args=(address,), daemon=True
+            ).start()
+
+        address, name = self.find_reconnect_bluetooth_button_id(event.ui_element)
+        if address != "":
+            self.display_status(f"Reconnecting to {name}")
+            threading.Thread(
+                target=connect_to_device, args=(address,), daemon=True
             ).start()
 
         return super().common_events(event.ui_element)
