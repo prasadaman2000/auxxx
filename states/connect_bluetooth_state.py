@@ -132,7 +132,7 @@ class ConnectBluetoothState(FlowState):
 
         self.dimensions = dimensions
 
-        self.manager = pygame_gui.UIManager(dimensions)
+        self.manager = pygame_gui.UIManager(dimensions, "theme.json")
         super().common_init(dimensions, self.manager, previous)
 
         self.discover_devices_button = pygame_gui.elements.UIButton(

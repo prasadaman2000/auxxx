@@ -13,16 +13,20 @@ class HomeState(FlowState):
             raise Exception("Cannot reconstruct HomeState singleton.")
 
         self.dimensions = dimensions
-        self.manager = pygame_gui.UIManager(dimensions)
+        self.manager = pygame_gui.UIManager(dimensions, "theme.json")
         super().common_init(dimensions, self.manager, self)
+        self.menu_text = pygame_gui.elements.UITextBox(
+            relative_rect=pygame.Rect((15, 20), (220, 40)),
+            html_text="Select an option to continue",
+            manager=self.manager,
+            object_id=pygame_gui.core.ObjectID(object_id="#transparent_box"),
+        )
         self.hello_button = pygame_gui.elements.UIButton(
-            relative_rect=pygame.Rect((10, 90), (300, 50)),
+            relative_rect=pygame.Rect((15, 90), (250, 40)),
             text="Connect Bluetooth",
             manager=self.manager,
         )
-        self.display_status(
-            "Welcome to the audio forwarder<br>Select an option to continue"
-        )
+        self.display_status("Welcome to the audio forwarder.")
 
         singleton = self
 

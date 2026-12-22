@@ -14,9 +14,10 @@ class FlowState(ABC):
             manager=manager,
         )
         self.status_box = pygame_gui.elements.UITextBox(
-            relative_rect=pygame.Rect((d_x - 450, 50), (430, 150)),
+            relative_rect=pygame.Rect((d_x - 370, 50), (350, 100)),
             html_text="",
             manager=manager,
+            object_id=pygame_gui.core.ObjectID(object_id="#status_box"),
         )
 
         if previous:

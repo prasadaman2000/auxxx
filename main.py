@@ -9,7 +9,7 @@ window_surface = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 DIMENSIONS = window_surface.get_size()
 
 background = pygame.Surface(DIMENSIONS)
-background.fill(pygame.Color("#CE33AA"))
+background.fill(pygame.Color("#bc96cd"))
 
 clock = pygame.time.Clock()
 is_running = True
