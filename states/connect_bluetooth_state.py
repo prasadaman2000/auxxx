@@ -220,6 +220,7 @@ class ConnectBluetoothState(FlowState):
 
             self.disconnect_buttons = []
             self.reconnect_buttons = []
+            self.forward_audio_buttons = []
             for idx, (address, name, connected) in enumerate(self.paired_devices):
                 self.disconnect_buttons.append(
                     (
