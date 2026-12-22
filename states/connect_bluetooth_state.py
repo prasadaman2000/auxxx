@@ -245,6 +245,8 @@ class ConnectBluetoothState(FlowState):
                 button.kill()
             for _, _, button in self.forward_audio_buttons:
                 button.kill()
+            if self.end_forwarding_button:
+                self.end_forwarding_button.kill()
 
             self.disconnect_buttons = []
             self.reconnect_buttons = []
@@ -281,7 +283,7 @@ class ConnectBluetoothState(FlowState):
                         )
                     )
                 else:
-                    if self.forward_address == address:
+                    if self.forward_address != address:
                         self.forward_audio_buttons.append(
                             (
                                 address,
