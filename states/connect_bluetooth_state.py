@@ -31,18 +31,22 @@ def find_devices(bt):
 
 
 def connect_to_device(address):
+    subprocess.run(["bluetoothctl", "connect", address], check=True)
+
+
+def find_and_connect_to_device(address):
     subprocess.run(["bluetoothctl", "--timeout", "20", "scan", "on"], check=True)
     subprocess.run(["bluetoothctl", "pair", address], check=True)
     subprocess.run(["bluetoothctl", "trust", address], check=True)
-    subprocess.run(["bluetoothctl", "connect", address], check=True)
+    connect_to_device(address)
 
 
 def disconnect_device(address):
     subprocess.run(["bluetoothctl", "remove", address], check=True)
 
 
-def find_connected_devices():
-    connected = []
+def find_paired_devices():
+    paired = []
 
     res = subprocess.run(
         ["bluetoothctl", "devices"], capture_output=True, text=True, check=True
@@ -60,16 +64,17 @@ def find_connected_devices():
             ["bluetoothctl", "info", mac], capture_output=True, text=True
         ).stdout
 
-        if "Connected: yes" in info:
+        if "Paired: yes" in info:
+            connected = "Connected: yes" in info
             name = fallback_name
             for info_line in info.splitlines():
                 info_line = info_line.strip()
                 if info_line.startswith("Name:"):
                     name = info_line.split(":", 1)[1].strip()
                     break
-            connected.append((mac, name))
+            paired.append((mac, name, connected))
 
-    return connected
+    return paired
 
 
 singleton = None
@@ -92,10 +97,11 @@ class ConnectBluetoothState(FlowState):
             manager=self.manager,
         )
         self.available_devices = []
-        self.connected_devices = []
+        self.paired_devices = []
 
         self.disconnect_buttons = []
         self.connect_buttons = []
+        self.reconnect_buttons = []
 
         self.available_needs_update = False
         self.disconnect_needs_update = False
@@ -105,7 +111,7 @@ class ConnectBluetoothState(FlowState):
 
     def populate_disconnect_buttons(self):
         while True:
-            self.connected_devices = find_connected_devices()
+            self.paired_devices = find_paired_devices()
             self.disconnect_needs_update = True
             time.sleep(2)
 
@@ -125,8 +131,17 @@ class ConnectBluetoothState(FlowState):
                 return (address, name)
         return ("", "")
 
-    def connect_bluetooth_device(self, address, name):
+    def find_reconnect_bluetooth_button_id(self, ui_element) -> tuple[str, str]:
+        for address, name, button in self.reconnect_buttons:
+            if button == ui_element:
+                return (address, name)
+        return ("", "")
+
+    def connect_blutooth_device(self, address):
         connect_to_device(address)
+
+    def find_and_connect_bluetooth_device(self, address, name):
+        find_and_connect_to_device(address)
 
     def handle_event(self, event) -> FlowState:
         if event.ui_element == self.discover_devices_button:
@@ -138,7 +153,9 @@ class ConnectBluetoothState(FlowState):
         if address != "":
             self.display_status(f"Connecting to {name}")
             threading.Thread(
-                target=self.connect_bluetooth_device, args=(address, name), daemon=True
+                target=self.find_and_connect_bluetooth_device,
+                args=(address, name),
+                daemon=True,
             ).start()
 
         address, name = self.find_disconnect_bluetooth_button_id(event.ui_element)
@@ -151,14 +168,13 @@ class ConnectBluetoothState(FlowState):
         return super().common_events(event.ui_element)
 
     def update(self):
-
         if self.disconnect_needs_update:
             self.disconnect_needs_update = False
             for _, _, button in self.disconnect_buttons:
                 button.kill()
 
             self.disconnect_buttons = []
-            for idx, (address, name) in enumerate(self.connected_devices):
+            for idx, (address, name, connected) in enumerate(self.paired_devices):
                 self.disconnect_buttons.append(
                     (
                         address,
@@ -173,6 +189,22 @@ class ConnectBluetoothState(FlowState):
                         ),
                     )
                 )
+
+                if not connected:
+                    self.reconnect_buttons.append(
+                        (
+                            address,
+                            name,
+                            pygame_gui.elements.UIButton(
+                                relative_rect=pygame.Rect(
+                                    (255, self.dimensions[1] - 35 * (idx + 1)),
+                                    (250, 30),
+                                ),
+                                text=f"Reconnect {name}",
+                                manager=self.manager,
+                            ),
+                        )
+                    )
 
         if self.available_needs_update:
             for button, _, _ in self.connect_buttons:
