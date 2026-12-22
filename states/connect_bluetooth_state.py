@@ -81,6 +81,20 @@ def find_paired_devices():
 def forward_audio_to_address(address: str):
     address = address.replace(":", "_")
     print("running pactl")
+    try:
+        subprocess.run(
+            [
+                "pactl",
+                "load-module",
+                "module-alsa-source",
+                "device=hw:HLMSC4,1",
+                "source_name=cubilux_linein",
+                "rate=48000",
+                "channels=2",
+            ]
+        )
+    except:
+        pass
     result = subprocess.run(
         [
             "pactl",
