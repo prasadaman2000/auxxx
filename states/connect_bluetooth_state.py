@@ -1,3 +1,4 @@
+import atexit
 import pygame_gui
 import pygame
 from states.flow_state import FlowState
@@ -100,7 +101,9 @@ def forward_audio_to_address(address: str):
     return result.stdout.strip()
 
 
+@atexit.register
 def end_bt_fowrarding():
+    print("ending forwarding")
     subprocess.run(["pactl", "unload-module", "module-loopback"])
 
 
