@@ -79,6 +79,7 @@ def find_paired_devices():
 
 def forward_audio_to_address(address: str):
     address = address.replace(":", "_")
+    print("running pactl")
     result = subprocess.run(
         [
             "pactl",
