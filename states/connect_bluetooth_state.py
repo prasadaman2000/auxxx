@@ -227,6 +227,7 @@ class ConnectBluetoothState(FlowState):
                 args=(address, name),
                 daemon=True,
             ).start()
+            return self
 
         address, name = self.find_disconnect_bluetooth_button_id(event.ui_element)
         if address != "":
@@ -234,6 +235,7 @@ class ConnectBluetoothState(FlowState):
             threading.Thread(
                 target=disconnect_device, args=(address,), daemon=True
             ).start()
+            return self
 
         address, name = self.find_reconnect_bluetooth_button_id(event.ui_element)
         if address != "":
@@ -241,6 +243,7 @@ class ConnectBluetoothState(FlowState):
             threading.Thread(
                 target=connect_to_device, args=(address,), daemon=True
             ).start()
+            return self
 
         address, name = self.find_forward_bluetooth_button_id(event.ui_element)
         if address != "":
@@ -248,6 +251,7 @@ class ConnectBluetoothState(FlowState):
             threading.Thread(
                 target=self.forward_audio_to_device, args=(address, name), daemon=True
             ).start()
+            return self
 
         if self.end_forwarding_button and (
             event.ui_element == self.end_forwarding_button
@@ -260,6 +264,7 @@ class ConnectBluetoothState(FlowState):
                 self.forward_name = None
             except:
                 self.display_status(f"Failed to end forwarding to {self.forward_name}")
+            return self
 
         return super().common_events(event.ui_element)
 

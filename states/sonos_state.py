@@ -15,12 +15,18 @@ import soco
 
 PORT = 8080
 DEVICE_NAME = "cubilux"
+MOCK = False
+
+
+class MockSpeaker:
+    def __init__(self):
+        self.player_name = "Bedroom"
 
 
 def find_sonos_speakers():
     discovered = soco.discover()
     if not discovered:
-        return []
+        return [] if not MOCK else [MockSpeaker()]
 
     return list(discovered)
 
@@ -162,6 +168,8 @@ class SonosState(FlowState):
         self.current_speaker = None
         self.server_updated = False
 
+        self.disconnect_button = None
+
         atexit.register(self.stop_server)
 
         singleton = self
@@ -173,17 +181,18 @@ class SonosState(FlowState):
         return None
 
     def start_server_on_speaker(self, speaker):
-        # self.current_speaker = speaker
-        # self.server = start_server_for_speaker(speaker)
+        self.current_speaker = speaker
+        if not MOCK:
+            self.server = start_server_for_speaker(speaker)
         self.server_updated = True
 
     def stop_server(self):
-        # if self.current_speaker and self.server:
-        #     self.current_speaker.stop()
-        #     self.server.shutdown()
-        #     self.server.server_close()
-        #     self.server = None
-        #     self.current_speaker = None
+        if not MOCK and self.current_speaker and self.server:
+            self.current_speaker.stop()
+            self.server.shutdown()
+            self.server.server_close()
+            self.server = None
+        self.current_speaker = None
         self.server_updated = True
 
     def discover_devices(self):
@@ -193,12 +202,22 @@ class SonosState(FlowState):
     def handle_event(self, event) -> FlowState:
         if event.ui_element == self.discover_devices_button:
             try:
-                find_cubilux_input()
+                if not MOCK:
+                    find_cubilux_input()
                 self.display_status("discovering sonos devices")
             except Exception as e:
                 self.display_status(f"{e.__str__()}")
 
             threading.Thread(target=self.discover_devices, daemon=True).start()
+            return self
+
+        if (
+            self.disconnect_button is not None
+            and event.ui_element == self.disconnect_button
+        ):
+            self.stop_server()
+            self.disconnect_button.kill()
+            self.disconnect_button = None
             return self
 
         speaker = self.find_speaker_from_button(event.ui_element)
@@ -231,6 +250,19 @@ class SonosState(FlowState):
             if len(self.discovered_device_buttons) == 0:
                 self.display_status("No devices found.")
             self.discovered_update = False
+
+        if self.server_updated:
+            if self.disconnect_button:
+                self.disconnect_button.kill()
+            if self.current_speaker:
+                self.disconnect_button = pygame_gui.elements.UIButton(
+                    relative_rect=pygame.Rect(
+                        (20, self.dimensions[1] - 35),
+                        (250, 30),
+                    ),
+                    text=f"Disconnect {self.current_speaker.player_name}",
+                    manager=self.manager,
+                )
 
 
 def get_or_create(dimensions, previous: FlowState) -> FlowState:
