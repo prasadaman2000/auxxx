@@ -189,6 +189,8 @@ class SonosState(FlowState):
                         device,
                     )
                 )
+            if len(self.discovered_device_buttons) == 0:
+                self.display_status("No devices found.")
             self.discovered_update = False
 
 
