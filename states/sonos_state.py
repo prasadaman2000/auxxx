@@ -1,5 +1,4 @@
 from http.server import BaseHTTPRequestHandler, HTTPServer
-import numpy as np
 import subprocess
 import sounddevice as sd
 
