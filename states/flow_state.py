@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 from datetime import datetime
 import pygame
 import pygame_gui
+import subprocess
 
 
 class FlowState(ABC):
@@ -29,7 +30,7 @@ class FlowState(ABC):
 
     def common_events(self, ui_button):
         if ui_button == self.exit_button:
-            exit(0)
+            subprocess.Popen(["sudo", "shutdown", "now"])
         elif ui_button == self.previous_button:
             return self.previous
         return self
