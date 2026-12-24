@@ -3,6 +3,7 @@ import pygame
 from states.flow_state import FlowState
 import states.connect_bluetooth_state as connect_bluetooth_state
 import states.sonos_state as sonos_state
+import states.exit_state as exit_state
 
 singleton = None
 
@@ -33,6 +34,13 @@ class HomeState(FlowState):
             text="Connect Sonos",
             manager=self.manager,
         )
+
+        self.power_button = pygame_gui.elements.UIButton(
+            relative_rect=pygame.Rect((15, 190), (250, 40)),
+            text="Power",
+            manager=self.manager,
+        )
+
         self.display_status("Welcome to the audio forwarder.")
 
         singleton = self
@@ -42,6 +50,8 @@ class HomeState(FlowState):
             return connect_bluetooth_state.get_or_create(self.dimensions, self)
         if event.ui_element == self.sonos_button:
             return sonos_state.get_or_create(self.dimensions, self)
+        if event.ui_element == self.power_button:
+            return exit_state.get_or_create(self.dimensions, self)
 
         return super().common_events(event.ui_element)
 
