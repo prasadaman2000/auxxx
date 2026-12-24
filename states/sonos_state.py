@@ -13,6 +13,7 @@ singleton = None
 import soco
 
 PORT = 8080
+DEVICE_NAME = "cubilux"
 
 
 def find_sonos_speakers():
@@ -99,7 +100,7 @@ class AudioStreamHandler(BaseHTTPRequestHandler):
 def find_cubilux_input():
     for idx, device in enumerate(sd.query_devices()):
         if (
-            "cublix".lower() in device["name"].lower()
+            DEVICE_NAME.lower() in device["name"].lower()
             and device["max_input_channels"] > 0
         ):
             channels = min(2, device["max_input_channels"])
@@ -109,7 +110,7 @@ def find_cubilux_input():
             )
             return idx, samplerate, channels
     raise RuntimeError(
-        f"Could not find an input device matching 'cublix'. "
+        f"Could not find an input device matching '{DEVICE_NAME}'. "
         f"Available devices:\n{sd.query_devices()}"
     )
 
