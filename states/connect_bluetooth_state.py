@@ -156,6 +156,9 @@ class ConnectBluetoothState(FlowState):
         self.connected_poll_needs_update = False
         self.forward_was_started = False
 
+        self.connection_failed_exception = None
+        self.connection_failed_update = False
+
         threading.Thread(target=self.populate_disconnect_buttons, daemon=True).start()
         singleton = self
 
@@ -206,8 +209,9 @@ class ConnectBluetoothState(FlowState):
             find_and_connect_to_device(address)
             self.available_devices = []
             self.available_needs_update = True
-        except:
-            pass
+        except Exception as e:
+            self.connection_failed_exception = e
+            self.connection_failed_update = True
 
     def handle_event(self, event) -> FlowState:
         if event.ui_element == self.discover_devices_button:
@@ -348,6 +352,12 @@ class ConnectBluetoothState(FlowState):
                     )
                 )
             self.available_needs_update = False
+
+        if self.connection_failed_update:
+            self.display_status(
+                f"Failed to connect: {self.connection_failed_exception.__str__()}"
+            )
+            self.connection_failed_update = False
 
     def get_manager(self):
         return self.manager
