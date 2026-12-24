@@ -356,6 +356,7 @@ class ConnectBluetoothState(FlowState):
                         name,
                     )
                 )
+            self.display_status(f"Found {len(self.available_devices)} devices.")
             self.available_needs_update = False
 
         if self.connection_failed_update:
