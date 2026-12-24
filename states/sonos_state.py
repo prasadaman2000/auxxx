@@ -158,8 +158,8 @@ class SonosState(FlowState):
             try:
                 find_cubilux_input()
                 self.display_status("discovering sonos devices")
-            except:
-                self.display_status("no usb input found")
+            except Exception as e:
+                self.display_status(f"{e.__str__()}")
 
             threading.Thread(target=self.discover_devices).start()
             return self
