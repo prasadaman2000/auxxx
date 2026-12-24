@@ -16,27 +16,21 @@ class HomeState(FlowState):
 
         self.dimensions = dimensions
         self.manager = pygame_gui.UIManager(dimensions, "theme.json")
-        super().common_init(dimensions, self.manager, self)
-        self.menu_text = pygame_gui.elements.UITextBox(
-            relative_rect=pygame.Rect((15, 20), (250, 40)),
-            html_text="Select an option to continue",
-            manager=self.manager,
-            object_id=pygame_gui.core.ObjectID(object_id="#transparent_box"),
-        )
+        super().common_init(dimensions, self.manager, None)
         self.bluetooth_button = pygame_gui.elements.UIButton(
-            relative_rect=pygame.Rect((15, 90), (250, 40)),
+            relative_rect=pygame.Rect((15, 20), (250, 40)),
             text="Connect Bluetooth",
             manager=self.manager,
         )
 
         self.sonos_button = pygame_gui.elements.UIButton(
-            relative_rect=pygame.Rect((15, 140), (250, 40)),
+            relative_rect=pygame.Rect((15, 70), (250, 40)),
             text="Connect Sonos",
             manager=self.manager,
         )
 
         self.power_button = pygame_gui.elements.UIButton(
-            relative_rect=pygame.Rect((15, 190), (250, 40)),
+            relative_rect=pygame.Rect((15, 120), (250, 40)),
             text="Power",
             manager=self.manager,
         )
