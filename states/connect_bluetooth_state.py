@@ -202,7 +202,12 @@ class ConnectBluetoothState(FlowState):
             print(f"forward to {address} failed.")
 
     def find_and_connect_bluetooth_device(self, address, name):
-        find_and_connect_to_device(address)
+        try:
+            find_and_connect_to_device(address)
+            self.available_devices = []
+            self.available_needs_update = True
+        except:
+            pass
 
     def handle_event(self, event) -> FlowState:
         if event.ui_element == self.discover_devices_button:

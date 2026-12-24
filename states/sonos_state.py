@@ -2,6 +2,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import subprocess
 import sounddevice as sd
 
+import atexit
 import pygame_gui
 import pygame
 import socket
@@ -121,6 +122,22 @@ def get_server():
     return server
 
 
+def start_server(server: HTTPServer):
+    server.serve_forever()
+
+
+def start_server_for_speaker(speaker):
+    server = get_server()
+
+    threading.Thread(target=start_server, args=(server,), daemon=True).start()
+
+    local_ip = get_local_ip()
+    stream_url = f"x-rincon-mp3radio://{local_ip}:{PORT}/stream.mp3"
+    speaker.play_uri(stream_url, title="Cubilux Line-In")
+
+    return server
+
+
 class SonosState(FlowState):
     def __init__(self, dimensions, previous):
         global singleton
@@ -141,14 +158,33 @@ class SonosState(FlowState):
         self.discovered_devices = []
         self.discovered_device_buttons = []
 
+        self.server = None
+        self.current_speaker = None
+        self.server_updated = False
+
+        atexit.register(self.stop_server)
+
         singleton = self
 
     def find_speaker_from_button(self, ui_element):
         for button, device in self.discovered_device_buttons:
             if button == ui_element:
-                self.display_status(f"Starting stream to {device.player_name}")
-                return True
-        return False
+                return device
+        return None
+
+    def start_server_on_speaker(self, speaker):
+        # self.current_speaker = speaker
+        # self.server = start_server_for_speaker(speaker)
+        self.server_updated = True
+
+    def stop_server(self):
+        # if self.current_speaker and self.server:
+        #     self.current_speaker.stop()
+        #     self.server.shutdown()
+        #     self.server.server_close()
+        #     self.server = None
+        #     self.current_speaker = None
+        self.server_updated = True
 
     def discover_devices(self):
         self.discovered_devices = find_sonos_speakers()
@@ -162,11 +198,14 @@ class SonosState(FlowState):
             except Exception as e:
                 self.display_status(f"{e.__str__()}")
 
-            threading.Thread(target=self.discover_devices).start()
+            threading.Thread(target=self.discover_devices, daemon=True).start()
             return self
 
-        if self.find_speaker_from_button(event.ui_element):
-            return self
+        speaker = self.find_speaker_from_button(event.ui_element)
+        if speaker:
+            threading.Thread(
+                target=self.start_server_on_speaker, args=(speaker,), daemon=True
+            ).start()
 
         return super().common_events(event.ui_element)
 
