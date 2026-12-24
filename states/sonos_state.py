@@ -1,3 +1,8 @@
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import numpy as np
+import subprocess
+import sounddevice as sd
+
 import pygame_gui
 import pygame
 import socket
@@ -7,6 +12,8 @@ import threading
 singleton = None
 
 import soco
+
+PORT = 8080
 
 
 def find_sonos_speakers():
@@ -24,6 +31,94 @@ def get_local_ip():
         return s.getsockname()[0]
     finally:
         s.close()
+
+
+class AudioStreamHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path != "/stream.mp3":
+            self.send_response(404)
+            self.end_headers()
+            return
+
+        self.send_response(200)
+        self.send_header("Content-Type", "audio/mpeg")
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+
+        ffmpeg_cmd = [
+            "ffmpeg",
+            "-f",
+            "s16le",
+            "-ar",
+            "48000",
+            "-ac",
+            "2",
+            "-i",
+            "pipe:0",
+            "-f",
+            "mp3",
+            "-b:a",
+            "192k",
+            "-fflags",
+            "nobuffer",
+            "pipe:1",
+        ]
+
+        process = subprocess.Popen(
+            ffmpeg_cmd,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        )
+
+        def audio_callback(indata, frames, time, status):
+            if process.poll() is None:
+                try:
+                    process.stdin.write(indata.tobytes())
+                except BrokenPipeError:
+                    pass
+
+        try:
+            with sd.InputStream(
+                samplerate=48000,
+                channels=2,
+                dtype="int16",
+                device=0,
+                callback=audio_callback,
+            ):
+                while True:
+                    mp3_chunk = process.stdout.read(4096)
+                    if not mp3_chunk:
+                        break
+                    self.wfile.write(mp3_chunk)
+        except (BrokenPipeError, ConnectionResetError):
+            print("Sonos disconnected from the stream.")
+        finally:
+            process.terminate()
+
+
+def find_cubilux_input():
+    for idx, device in enumerate(sd.query_devices()):
+        if (
+            "cublix".lower() in device["name"].lower()
+            and device["max_input_channels"] > 0
+        ):
+            channels = min(2, device["max_input_channels"])
+            samplerate = int(device["default_samplerate"])
+            print(
+                f"Found input device [{idx}]: {device['name']} ({samplerate}Hz, {channels}ch)"
+            )
+            return idx, samplerate, channels
+    raise RuntimeError(
+        f"Could not find an input device matching 'cublix'. "
+        f"Available devices:\n{sd.query_devices()}"
+    )
+
+
+def get_server():
+    server = HTTPServer(("0.0.0.0", PORT), AudioStreamHandler)
+    print(f"Serving audio stream on port {PORT}...")
+    return server
 
 
 class SonosState(FlowState):
@@ -48,14 +143,29 @@ class SonosState(FlowState):
 
         singleton = self
 
+    def find_speaker_from_button(self, ui_element):
+        for button, device in self.discovered_device_buttons:
+            if button == ui_element:
+                self.display_status(f"Starting stream to {device.player_name}")
+                return True
+        return False
+
     def discover_devices(self):
         self.discovered_devices = find_sonos_speakers()
         self.discovered_update = True
 
     def handle_event(self, event) -> FlowState:
         if event.ui_element == self.discover_devices_button:
-            self.display_status("discovering sonos devices")
+            try:
+                find_cubilux_input()
+                self.display_status("discovering sonos devices")
+            except:
+                self.display_status("no usb input found")
+
             threading.Thread(target=self.discover_devices).start()
+            return self
+
+        if self.find_speaker_from_button(event.ui_element):
             return self
 
         return super().common_events(event.ui_element)
